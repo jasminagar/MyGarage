@@ -84,7 +84,7 @@ public class ApplicationConfig {
 
         ExpenseSecurityService expenseSecurityService = new ExpenseSecurityService(expenseDao,carDao,userDao, service);
         ExpenseController expenseController =
-                new ExpenseController(expenseDao, expenseSecurityService);
+                new ExpenseController(expenseDao, expenseSecurityService, carDao);
 
         CarImportController carImportController =
                 new CarImportController(importVehicleService, userDao);

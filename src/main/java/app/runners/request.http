@@ -121,7 +121,7 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 ### GET all expenses for user
-GET http://localhost:7070/api/v1/service-records/service-records/bob10
+GET http://localhost:7070/api/v1/expenses/bob10
 Authorization: Bearer {{token}}
 Content-Type: application/json
 

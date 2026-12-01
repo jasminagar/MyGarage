@@ -12,6 +12,8 @@ import io.javalin.http.ForbiddenResponse;
 import io.javalin.http.NotFoundResponse;
 import io.javalin.http.UnauthorizedResponse;
 
+import java.util.List;
+
 public class ExpenseSecurityService {
     private final ExpenseDao expenseDao;
     private final CarDao carDao;
@@ -23,6 +25,16 @@ public class ExpenseSecurityService {
         this.carDao = carDao;
         this.userDao = userDao;
         this.service = service;
+    }
+
+    public List<Expense> getExpensesByUser(String username, boolean isAdmin) {
+        User user = userDao.findUserByUsername(username);
+
+        if (user == null) {
+            throw new NotFoundResponse("User not found");
+        }
+
+        return expenseDao.findExpensesByUserId(user.getId());
     }
 
     public Double getTotalExpense(Integer carId, String username, boolean isAdmin){

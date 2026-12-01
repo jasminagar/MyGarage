@@ -1,9 +1,11 @@
 package app.controllers;
 
+import app.dao.CarDao;
 import app.dao.ExpenseDao;
 import app.dto.ExpenseUpdateDTO;
 import app.dto.UserDTO;
 import app.entities.Expense;
+import app.entities.User;
 import io.javalin.apibuilder.EndpointGroup;
 import io.javalin.http.*;
 import app.security.EnumRoles;
@@ -17,15 +19,18 @@ public class ExpenseController {
 
     private final ExpenseDao expenseDao;
     private final ExpenseSecurityService securityService;
+    private final CarDao carDao;
 
-    public ExpenseController(ExpenseDao expenseDao, ExpenseSecurityService securityService) {
+    public ExpenseController(ExpenseDao expenseDao, ExpenseSecurityService securityService, CarDao carDao) {
         this.expenseDao = expenseDao;
         this.securityService = securityService;
+        this.carDao = carDao;
     }
 
     public EndpointGroup getRoutes() {
         return () -> {
             get("/expenses", this::getAllExpenses, EnumRoles.ADMIN);
+            get("/expenses/{username}", this::getExpensesByUser);
             get("/expenses/{id}", this::getExpenseById, EnumRoles.USER, EnumRoles.ADMIN);
             get("/expenses/car/{carId}", this::getExpensesByCarId, EnumRoles.USER, EnumRoles.ADMIN);
             get("/expenses/car/{carId}/category/{category}", this::getExpensesByCarIdAndCategory, EnumRoles.USER, EnumRoles.ADMIN);
@@ -34,6 +39,28 @@ public class ExpenseController {
             put("/expenses/car/{carId}/update/{id}", this::updateExpense, EnumRoles.USER, EnumRoles.ADMIN);
             delete("/expenses/delete/{id}", this::deleteExpense, EnumRoles.USER, EnumRoles.ADMIN);
         };
+    }
+    private void getExpensesByUser(Context context) {
+        try {
+            String username = context.pathParam("username");
+
+            User user = carDao.findUserByUsername(username);
+
+            if (user == null) {
+                context.status(404);
+                context.json("User not found");
+                return;
+            }
+
+            List<Expense> expenses = expenseDao.findExpensesByUserId(user.getId());
+
+            context.status(200);
+            context.json(expenses);
+
+        } catch (Exception e) {
+            context.status(500);
+            context.json("Could not retrieve expenses for user");
+        }
     }
 
     private void createExpense(Context context) {
