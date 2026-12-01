@@ -18,6 +18,7 @@ public class SecurityRoutes {
                 get("/healthcheck", securityController::healthCheck);
                 post("/login", securityController::login);
                 post("/register", securityController::register);
+                post("/register/admin", securityController::registerAdmin);
             });
         };
 

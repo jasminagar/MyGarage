@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.InputStream;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -79,7 +80,8 @@ public class SecurityController {
         try {
             User user = userDao.createUser(
                     userDTO.getUsername(),
-                    userDTO.getPassword()
+                    userDTO.getPassword(),
+                    EnumRoles.USER
             );
 
             ctx.status(HttpStatus.CREATED);
@@ -93,6 +95,30 @@ public class SecurityController {
         } catch (Exception e) {
             logger.error("Registration failed", e);
             throw e;
+        }
+    }
+
+    public void registerAdmin(Context ctx) {
+        try {
+            UserDTO userDTO = ctx.bodyAsClass(UserDTO.class);
+
+            userDao.createUser(
+                    userDTO.getUsername(),
+                    userDTO.getPassword(),
+                    EnumRoles.ADMIN
+            );
+
+            ctx.status(201);
+            ctx.json(Map.of("message", "Admin created successfully"));
+
+        } catch (UserAlreadyExistsException e) {
+            ctx.status(409);
+            ctx.json(Map.of("message", "Username already exists"));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            ctx.status(500);
+            ctx.json(Map.of("message", "Could not create admin"));
         }
     }
 

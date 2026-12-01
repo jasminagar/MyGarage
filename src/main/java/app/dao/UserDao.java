@@ -132,7 +132,7 @@ public class UserDao {
         }
     }
 
-    public User createUser(String username, String password) {
+    public User createUser(String username, String password, EnumRoles roleName) {
 
         EntityManager em = emf.createEntityManager();
 
@@ -151,14 +151,14 @@ public class UserDao {
 
             User user = new User(username, password);
 
-            Role userRole = em.createQuery(
+            Role role = em.createQuery(
                             "select r from Role r where r.role = :role",
                             Role.class
                     )
-                    .setParameter("role", EnumRoles.USER)
+                    .setParameter("role", roleName)
                     .getSingleResult();
-
-            user.addRole(userRole);
+            
+            user.addRole(role);
 
             em.persist(user);
             em.getTransaction().commit();
