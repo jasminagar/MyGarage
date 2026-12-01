@@ -1,11 +1,15 @@
 package app.controllers;
 
+import app.dao.CarDao;
 import app.dao.InspectionRecordDao;
+import app.entities.Car;
 import app.entities.InspectionRecord;
+import app.entities.User;
 import io.javalin.apibuilder.EndpointGroup;
 import io.javalin.http.Context;
 import app.security.EnumRoles;
 import app.services.VehicleService;
+import jakarta.persistence.NoResultException;
 
 import java.util.List;
 
@@ -16,21 +20,44 @@ public class InspectionRecordController {
 
     private final InspectionRecordDao serviceRecordDao;
     private final VehicleService importVehicleService;
+    private final CarDao carDao;
 
-    public InspectionRecordController(InspectionRecordDao serviceRecordDao, VehicleService importVehicleService) {
-
+    public InspectionRecordController(InspectionRecordDao serviceRecordDao, VehicleService importVehicleService, CarDao carDao) {
         this.serviceRecordDao = serviceRecordDao;
         this.importVehicleService = importVehicleService;
+        this.carDao = carDao;
     }
 
     public EndpointGroup getRoutes() {
         return () -> {
             get("/service-records", ctx -> getAllServiceRecords(ctx), EnumRoles.ADMIN);
+            get("/service-records/service-records/{username}", ctx -> getAllRecordsForUser(ctx), EnumRoles.USER, EnumRoles.ADMIN);
             get("/service-records/{id}", ctx -> getServiceRecordById(ctx), EnumRoles.USER, EnumRoles.ADMIN);
             get("/service-records/car/{carId}", ctx -> getServiceRecordsByCarId(ctx), EnumRoles.USER, EnumRoles.ADMIN);
             get("/service-records/car/{carId}/latest", ctx -> getServiceRecordsByCarIdOrderByDate(ctx), EnumRoles.USER, EnumRoles.ADMIN);
             delete("/service-records/delete/{id}", ctx -> deleteServiceRecord(ctx), EnumRoles.USER, EnumRoles.ADMIN);
         };
+    }
+
+    private void getAllRecordsForUser(Context context) {
+        try {
+            String username = context.pathParam("username");
+
+            User user = carDao.findUserByUsername(username);
+
+            List<InspectionRecord> allRecors = serviceRecordDao.findRecordsByUserId(user.getId());
+
+            context.status(200);
+            context.json(allRecors);
+
+        } catch (NoResultException e) {
+            context.status(404);
+            context.json("User not found");
+
+        } catch (Exception e) {
+            context.status(500);
+            context.json("Could not retrieve records for user");
+        }
     }
 
     private void getAllServiceRecords(Context context) {

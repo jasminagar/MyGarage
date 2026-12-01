@@ -74,7 +74,8 @@ public class ApplicationConfig {
         InspectionRecordController serviceRecordController =
                 new InspectionRecordController(
                         serviceRecordDao,
-                        importVehicleService
+                        importVehicleService,
+                        carDao
                 );
 
         ModificationSecurityService securityService1 = new ModificationSecurityService(modificationDao, userDao, carDao, service);
