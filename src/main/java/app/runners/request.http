@@ -115,6 +115,16 @@ GET http://localhost:7070/api/v1/service-records/service-records/bob10
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
+### GET all modification for user
+GET http://localhost:7070/api/v1/modifications/car/bob10
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### GET all expenses for user
+GET http://localhost:7070/api/v1/service-records/service-records/bob10
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
 ### GET total cost for mods
 GET http://localhost:7070/api/v1/modifications/60/total-cost
 Authorization: Bearer {{token}}

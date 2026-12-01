@@ -13,6 +13,42 @@ public class ExpenseDao {
 
     EntityManagerFactory emf = HibernateConfig.getEntityManagerFactory();
 
+    public Double getTotalExpensesByUserId(Integer userId) {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            Double total = em.createQuery(
+                            "SELECT SUM(e.amount) FROM Expense e " +
+                                    "WHERE e.car.user.id = :userId",
+                            Double.class
+                    )
+                    .setParameter("userId", userId)
+                    .getSingleResult();
+
+            return total != null ? total : 0.0;
+
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Expense> findExpensesByUserId(Integer userId) {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            return em.createQuery(
+                            "SELECT e FROM Expense e " +
+                                    "WHERE e.car.user.id = :userId",
+                            Expense.class
+                    )
+                    .setParameter("userId", userId)
+                    .getResultList();
+
+        } finally {
+            em.close();
+        }
+    }
+
     public Expense createExpense(Integer carId, Expense expense) {
         EntityManager em = emf.createEntityManager();
 

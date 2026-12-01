@@ -11,6 +11,23 @@ import java.util.List;
 public class ModificationDao {
     EntityManagerFactory emf = HibernateConfig.getEntityManagerFactory();
 
+    public List<Modification> findModificationsByUserId(Integer userId) {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            return em.createQuery(
+                            "SELECT m FROM Modification m " +
+                                    "WHERE m.car.user.id = :userId",
+                            Modification.class
+                    )
+                    .setParameter("userId", userId)
+                    .getResultList();
+
+        } finally {
+            em.close();
+        }
+    }
+
     public List<Modification> getAllModifications(){
         EntityManager em = emf.createEntityManager();
 
