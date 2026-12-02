@@ -36,6 +36,7 @@ public class ApplicationConfig {
         config.router.contextPath = "/api/v1";
         config.http.defaultContentType = "application/json";
         config.router.apiBuilder(routes.getRoutes());
+
         config.bundledPlugins.enableCors(cors ->
                 cors.addRule(rule -> {
                     rule.allowHost(
@@ -47,6 +48,7 @@ public class ApplicationConfig {
 
         config.bundledPlugins.enableHttpAllowedMethodsOnRoutes();
     }
+
     public static Javalin startServer(int port) {
         userDao = new UserDao();
         AppConfig appConfig = new AppConfig();
