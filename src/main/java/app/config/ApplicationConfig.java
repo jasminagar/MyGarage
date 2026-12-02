@@ -39,8 +39,8 @@ public class ApplicationConfig {
         config.bundledPlugins.enableCors(cors ->
                 cors.addRule(rule -> {
                     rule.allowHost(
-                            "http://localhost:5173",
-                            "https://timer.example.com"
+                            "http://localhost:5173/api/v1",
+                            "http://165.245.241.134:7070/api/v1"
                     );
                 })
         );
