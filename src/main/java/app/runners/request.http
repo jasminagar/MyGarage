@@ -30,7 +30,7 @@ Content-Type: application/json
 }
 
 ### Opret admin
-POST http://localhost:7070/api/v1/auth/register/admin
+POST http://165.245.241.134:7070/api/v1/auth/register/admin
 Content-Type: application/json
 Accept: application/json
 

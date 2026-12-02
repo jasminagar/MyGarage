@@ -37,9 +37,15 @@ public class ApplicationConfig {
         config.http.defaultContentType = "application/json";
         config.router.apiBuilder(routes.getRoutes());
         config.bundledPlugins.enableCors(cors ->
-                cors.addRule(it ->{
-                    it.allowHost("http://localhost:5173");
-                }));
+                cors.addRule(rule -> {
+                    rule.allowHost(
+                            "http://localhost:5173",
+                            "https://timer.example.com"
+                    );
+                })
+        );
+
+        config.bundledPlugins.enableHttpAllowedMethodsOnRoutes();
     }
     public static Javalin startServer(int port) {
         userDao = new UserDao();
