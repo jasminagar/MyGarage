@@ -16,6 +16,7 @@ public class AuthenticationService {
     }
 
     public void authenticate(Context ctx) {
+
         if (ctx.method().toString().equals("OPTIONS")) {
             ctx.status(200);
             return;

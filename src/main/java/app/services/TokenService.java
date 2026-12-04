@@ -52,6 +52,8 @@ public class TokenService {
                 .withIssuedAt(now)
                 .withExpiresAt(now.plusMillis(expirationMillis))
                 .sign(signingAlgorithm(secret));
+
+
     }
 
     public UserDTO verifyToken(String token) {

@@ -12,7 +12,7 @@ POST http://localhost:7070/api/v1/auth/login
 Content-Type: application/json
 
 {
-  "username": "bob10",
+  "username": "bob13",
   "password": "1234"
 }
 
@@ -25,7 +25,7 @@ POST http://localhost:7070/api/v1/auth/register
 Content-Type: application/json
 
 {
-  "username": "bob7000",
+  "username": "bob13",
   "password": "1234"
 }
 
@@ -49,7 +49,7 @@ Content-Type: application/json
 }
 
 ### POST create modification for car by car id
-POST http://localhost:7070/api/v1/cars/60/modifications
+POST http://localhost:7070/api/v1/cars/86/modifications
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -62,8 +62,8 @@ Content-Type: application/json
 }
 
 ### POST create modification for car by car id
-POST http://localhost:7070/api/v1/cars/76/modifications
-Authorization: Bearer {{token}}
+POST http://localhost:7070/api/v1/cars/86/modifications
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJNeUdhcmFnZSIsInN1YiI6ImJvYjEzIiwicm9sZXMiOlsiVVNFUiJdLCJpYXQiOjE3OTYzOTI1MjYsImV4cCI6MTc5NjM5NjEyNn0.77u322ysqstfRLTdI7dT1D5a6v7DGXI1R7U3N-F3e18
 Content-Type: application/json
 
 {
