@@ -130,21 +130,15 @@ public class CarController {
     }
 
     private void deletecar(Context ctx) {
-        System.out.println("DELETE ROUTE KALDT");
 
         try {
             Integer carId = Integer.parseInt(ctx.pathParam("carId"));
             UserDTO tokenUser = ctx.attribute("user");
 
-            System.out.println("Car ID: " + carId);
-            System.out.println("Username: " + tokenUser.getUsername());
-
             boolean deleted = service.deleteCarForUser(
                     carId,
                     tokenUser.getUsername()
             );
-
-            System.out.println("Deleted: " + deleted);
 
             if (!deleted) {
                 ctx.status(404).json("Car not found");
