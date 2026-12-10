@@ -7,6 +7,8 @@ import app.entities.Car;
 import app.entities.User;
 import app.security.EnumRoles;
 
+import java.util.List;
+
 public class CarSecurityService {
     private final CarDao carDao;
     private final UserDao userDao;
@@ -33,7 +35,7 @@ public class CarSecurityService {
             return null;
         }
 
-        boolean isAdmin = user.getRoles().equals(EnumRoles.ADMIN);
+        boolean isAdmin = user.getRoles().contains(EnumRoles.ADMIN);
 
         if (!isAdmin){
             Car ownedCar = service.findCarForUser(carId, userName);
@@ -54,6 +56,7 @@ public class CarSecurityService {
         return carDao.updateCar(existingCar);
 
     }
+
     public boolean deleteCarForUser(Integer carId, String username) {
         Car existingCar = carDao.findCarById(carId);
 

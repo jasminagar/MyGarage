@@ -40,6 +40,10 @@ public class User {
                 .collect(Collectors.toSet());
     }
 
+    public void updatePassword(String newPassword) {
+        this.password = BCrypt.hashpw(newPassword, BCrypt.gensalt());
+    }
+
     public boolean verifyPassword(String pw) {
         return BCrypt.checkpw(pw, this.password);
     }

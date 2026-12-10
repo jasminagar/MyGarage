@@ -6,11 +6,7 @@ import app.controllers.InspectionRecordController;
 import app.controllers.ModificationController;
 import app.controllers.ExpenseController;
 import app.controllers.CarImportController;
-import app.dao.UserDao;
-import app.dao.CarDao;
-import app.dao.InspectionRecordDao;
-import app.dao.ModificationDao;
-import app.dao.ExpenseDao;
+import app.dao.*;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import org.slf4j.Logger;
@@ -51,10 +47,12 @@ public class ApplicationConfig {
 
     public static Javalin startServer(int port) {
         userDao = new UserDao();
+        RoleDao roleDao = new RoleDao();
         AppConfig appConfig = new AppConfig();
         TokenService tokenService = new TokenService(appConfig);
         securityController = new SecurityController(userDao, tokenService);
         SecurityRoutes securityRoutes = new SecurityRoutes(securityController);
+        UserSecurityService userSecurityService = new UserSecurityService(userDao, roleDao);
 
         CarDao carDao = new CarDao();
         InspectionRecordDao serviceRecordDao = new InspectionRecordDao();
@@ -77,7 +75,7 @@ public class ApplicationConfig {
         CarSecurityService securityService = new CarSecurityService(carDao, userDao,service);
 
         CarController carController = new CarController(carDao, userDao, securityService);
-        UserController userController = new UserController(userDao);
+        UserController userController = new UserController(userDao, userSecurityService);
 
         InspectionRecordController serviceRecordController =
                 new InspectionRecordController(

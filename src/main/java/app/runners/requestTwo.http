@@ -1,0 +1,161 @@
+
+### ==========================================
+### USER UPDATE TESTS - MYGARAGE
+### ==========================================
+
+@baseUrl = http://localhost:7070/api/v1
+
+### 1. LOGIN SOM USER
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "bob130",
+  "password": "1234"
+}
+
+> {%
+    client.global.set("userToken", response.body.token);
+%}
+
+
+### 2. LOGIN SOM ADMIN
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "bob3",
+  "password": "1234"
+}
+
+> {%
+    client.global.set("adminToken", response.body.token);
+%}
+
+
+### ==========================================
+### UPDATE USER PROFILE
+### ==========================================
+
+### 3. USER OPDATERER SIN EGEN PROFIL
+### Forventet: 200 OK
+PUT {{baseUrl}}/users/update/{{userId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "username": "jasmin",
+  "password": "NytPassword123"
+}
+
+
+### 4. USER FORSØGER AT OPDATERE ADMIN
+### Forventet: 403 Forbidden
+POST {{baseUrl}}/users/update/{{adminId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "username": "admin1",
+  "password": "NytPassword123"
+}
+
+
+### 5. ADMIN OPDATERER EN ANDEN BRUGER
+### Forventet: 200 OK
+POST {{baseUrl}}/users/update/{{userId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "username": "jasmin",
+  "password": "NytPassword123"
+}
+
+
+### ==========================================
+### UPDATE USER ROLES
+### ==========================================
+
+### 6. ADMIN ÆNDRER USER TIL ADMIN
+### Forventet: 200 OK
+POST {{baseUrl}}/users/update-roles/{{userId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "roles": ["ADMIN"]
+}
+
+
+### 7. USER FORSØGER AT ÆNDRE SIN EGEN ROLLE
+### Forventet: 403 Forbidden
+POST {{baseUrl}}/users/update-roles/{{userId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "roles": ["ADMIN"]
+}
+
+
+### 8. ADMIN ÆNDRER BRUGER TIL USER IGEN
+### Forventet: 200 OK
+POST {{baseUrl}}/users/update-roles/{{userId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "roles": ["USER"]
+}
+
+
+### ==========================================
+### SECURITY TESTS
+### ==========================================
+
+### 9. USER FORSØGER AT SENDE ADMIN-ROLLE
+### Forventet: 200 OK, men rollen må IKKE ændres
+POST {{baseUrl}}/users/update/{{userId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "username": "jasmin",
+  "password": "NytPassword123",
+  "roles": ["ADMIN"]
+}
+
+
+### 10. UPDATE UDEN TOKEN
+### Forventet: 401 eller 403 afhængigt af middleware
+PUT {{baseUrl}}/users/update/{{userId}}
+Content-Type: application/json
+
+{
+  "username": "jasmin",
+  "password": "NytPassword123"
+}
+
+
+### 11. ADMIN FORSØGER AT OPDATERE IKKE-EKSISTERENDE BRUGER
+### Forventet: 404 Not Found
+PUT {{baseUrl}}/users/update/999999
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "NytPassword123"
+}
+
+
+### 12. ADMIN SENDER TOM ROLLELISTE
+### Forventet: 400 Bad Request
+PUT {{baseUrl}}/users/update-roles/{{userId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "roles": []
+}

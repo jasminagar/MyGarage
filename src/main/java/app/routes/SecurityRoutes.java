@@ -1,5 +1,6 @@
 package app.routes;
 
+import app.security.EnumRoles;
 import io.javalin.apibuilder.EndpointGroup;
 import app.security.SecurityController;
 
@@ -18,7 +19,7 @@ public class SecurityRoutes {
                 get("/healthcheck", securityController::healthCheck);
                 post("/login", securityController::login);
                 post("/register", securityController::register);
-                post("/register/admin", securityController::registerAdmin);
+                post("/register/admin", securityController::registerAdmin, EnumRoles.ADMIN);
             });
         };
 

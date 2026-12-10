@@ -43,7 +43,7 @@ public class ModificationController {
             get("/modifications/{id}", this::getModificationById, EnumRoles.USER, EnumRoles.ADMIN);
             get("/modifications/car/{carId}", this::getModificationsByCarId, EnumRoles.USER, EnumRoles.ADMIN);
             post("/cars/{carId}/modifications", this::createModification, EnumRoles.USER, EnumRoles.ADMIN);
-            put("/modifications/update/{id}", this::updateModification, EnumRoles.USER, EnumRoles.ADMIN);
+            put("/modifications/update/{carId}", this::updateModification, EnumRoles.USER, EnumRoles.ADMIN);
             delete("/modifications/delete/{id}", this::deleteModification, EnumRoles.USER, EnumRoles.ADMIN);
         };
     }
