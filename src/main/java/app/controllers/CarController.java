@@ -32,7 +32,7 @@ public class CarController {
             get("/cars", ctx -> getAllCars(ctx), EnumRoles.ADMIN);
             get("/cars/{carId}", ctx -> getCarById(ctx), EnumRoles.ADMIN);
             get("/cars/user/{username}", ctx -> getAllCarsForUser(ctx), EnumRoles.ADMIN, EnumRoles.USER);
-            put("/cars/update/{carId}", ctx -> updateCar(ctx), EnumRoles.USER, EnumRoles.ADMIN);
+            post("/cars/update/{carId}", ctx -> updateCar(ctx), EnumRoles.USER, EnumRoles.ADMIN);
             delete("/cars/delete/{carId}", ctx -> deletecar(ctx), EnumRoles.USER, EnumRoles.ADMIN);
         };
     }
