@@ -1,6 +1,7 @@
 package app.dao;
 
 import app.config.HibernateConfig;
+import app.entities.Car;
 import app.entities.Role;
 import app.entities.User;
 import app.exceptions.UserAlreadyExistsException;
@@ -11,11 +12,30 @@ import jakarta.persistence.NoResultException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
+
 public class UserDao {
 
     private final Logger logger = LoggerFactory.getLogger(UserDao.class);
     private final EntityManagerFactory emf =
             HibernateConfig.getEntityManagerFactory();
+
+    public List<User> findAllUsers() {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            return em.createQuery(
+                    "select u from User u",
+                    User.class
+            ).getResultList();
+
+        } catch (Exception e) {
+            throw new RuntimeException("Could not retrieve cars from database", e);
+
+        } finally {
+            em.close();
+        }
+    }
 
     public User getVerifiedUser(String username, String password) {
         EntityManager em = emf.createEntityManager();
