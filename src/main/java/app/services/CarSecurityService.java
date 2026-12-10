@@ -67,7 +67,7 @@ public class CarSecurityService {
             return false;
         }
 
-        boolean isAdmin = user.getRoles().contains(EnumRoles.ADMIN);
+        boolean isAdmin = user.getRolesAsStrings().contains(EnumRoles.ADMIN);
 
         if (!isAdmin) {
             Car ownedCar = service.findCarForUser(carId, username);
