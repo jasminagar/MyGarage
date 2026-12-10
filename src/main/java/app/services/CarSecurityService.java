@@ -63,11 +63,16 @@ public class CarSecurityService {
 
         User user = userDao.findUserByUsername(username);
 
-        if (user == null) {
-            return false;
-        }
+        if (user == null) return false;
+
+        System.out.println("DEBUG username: " + username);
+        System.out.println("DEBUG roles: " + user.getRoles());
+        System.out.println("DEBUG roles as enums: " + user.getRolesAsStrings());
+        System.out.println("DEBUG ADMIN enum: " + EnumRoles.ADMIN);
 
         boolean isAdmin = user.getRolesAsStrings().contains(EnumRoles.ADMIN);
+
+        System.out.println("DEBUG isAdmin: " + isAdmin);
 
         if (!isAdmin) {
             Car ownedCar = service.findCarForUser(carId, username);
