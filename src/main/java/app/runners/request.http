@@ -1,27 +1,22 @@
-### POST login and create token
-POST http://165.245.241.134:7070/api/v1/auth/login
+
+@baseUrl = http://localhost:7070/api/v1
+
+### 1. Login som admin bob3
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "username": "jasmin",
-  "password": "123"
-}
-
-### POST login and create token
-POST http://localhost:7070/api/v1/auth/login
-Content-Type: application/json
-
-{
-  "username": "bob13",
+  "username": "bob3",
   "password": "1234"
 }
 
 > {%
-    client.global.set("token", response.body.token);
+    client.global.set("adminToken", response.body.token);
 %}
 
-### POST for register user
-POST http://localhost:7070/api/v1/auth/register
+
+### 2. Opret en ny bruger
+POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
@@ -29,126 +24,37 @@ Content-Type: application/json
   "password": "1234"
 }
 
-### Opret admin
-POST http://165.245.241.134:7070/api/v1/auth/register/admin
+
+### 3. Login som den nye bruger
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
-Accept: application/json
 
 {
-  "username": "admin1",
+  "username": "bob130",
   "password": "1234"
 }
 
-### POST for register user
-POST http://165.245.241.134:7070/api/v1/auth/register
+> {%
+    client.global.set("userToken", response.body.token);
+%}
+
+
+### 4. Opdater den nye bruger med brugernavnet i URL'en
+POST {{baseUrl}}/users/update/bob130_updated
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {
-  "username": "bob7000",
-  "password": "1234"
+  "username": "bob130_updated6",
+  "password": "5678"
 }
 
-### POST create modification for car by car id
-POST http://localhost:7070/api/v1/cars/86/modifications
-Authorization: Bearer {{token}}
+
+### 5. Login med det opdaterede brugernavn
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "name": "Nye bremser",
-  "category": "REPAIR",
-  "date": "2026-10-07",
-  "cost": 2500,
-  "description": "Nye for- og bagbremser"
+  "username": "bob130_updated",
+  "password": "5678"
 }
-
-### POST create modification for car by car id
-POST http://localhost:7070/api/v1/cars/86/modifications
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJNeUdhcmFnZSIsInN1YiI6ImJvYjEzIiwicm9sZXMiOlsiVVNFUiJdLCJpYXQiOjE3OTYzOTI1MjYsImV4cCI6MTc5NjM5NjEyNn0.77u322ysqstfRLTdI7dT1D5a6v7DGXI1R7U3N-F3e18
-Content-Type: application/json
-
-{
-  "name": "Nye bremser",
-  "category": "REPAIR",
-  "date": "2026-10-07",
-  "cost": 2500,
-  "description": "Nye for- og bagbremser"
-}
-
-### POST create expense
-POST http://localhost:7070/api/v1/expenses/60/create
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "date": "2026-10-07",
-  "category": "FUEL",
-  "amount": 600,
-  "description": "Tanket bilen"
-}
-
-### PUT update expense for car
-PUT http://localhost:7070/api/v1/expenses/car/60/update/10
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "date": "2026-10-07",
-  "category": "TEST",
-  "amount": 600,
-  "description": "TEST"
-}
-
-### PUT update carId
-PUT http://localhost:7070/api/v1/cars/update/60
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "id": 1,
-  "mileage": 300000,
-  "engineVolume": 2000,
-  "enginePower": 2000
-
-}
-
-### GET all cars - only admin
-GET http://localhost:7070/api/v1/cars
-Content-Type: application/json
-
-### GET all service_records - only admin
-GET http://localhost:7070/api/v1/service-records
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-### GET all service_records for user
-GET http://localhost:7070/api/v1/service-records/service-records/bob10
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-### GET all modification for user
-GET http://localhost:7070/api/v1/modifications/car/bob10
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-### GET all expenses for user
-GET http://localhost:7070/api/v1/expenses/bob10
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-### GET total cost for mods
-GET http://localhost:7070/api/v1/modifications/60/total-cost
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-### GET total expense for car
-GET http://localhost:7070/api/v1/expenses/car/60/total
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-### GET health check
-GET http://165.245.241.134:7070/api/v1/auth/healthcheck
-Content-Type: application/json
-
-### GET welcome
-GET http://localhost:7070/api/v1/
-Content-Type: application/json

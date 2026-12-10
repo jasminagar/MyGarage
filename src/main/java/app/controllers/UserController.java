@@ -27,14 +27,17 @@ public class UserController {
 
     public EndpointGroup getRoutes() {
         return () -> {
-            get("/users/all", this::getAllUsers, EnumRoles.ADMIN );
+            get("/users/all", this::getAllUsers, EnumRoles.ADMIN);
             get("/users/get/{username}", this::getUserByUsername, EnumRoles.ADMIN);
-            post("/users/delete{id}", this::deleteUser, EnumRoles.ADMIN);
-            put("/users/update/{id}", this::updateUser,
+
+            delete("/users/delete/{username}", this::deleteUser, EnumRoles.ADMIN);
+
+            post("/users/update/{username}", this::updateUser,
                     EnumRoles.USER, EnumRoles.ADMIN);
 
-            put("/users/update-roles/{id}", this::updateUserRoles,
+            post("/users/update-roles/{username}", this::updateUserRoles,
                     EnumRoles.ADMIN);
+
             get("/users/{id}", this::getUserById, EnumRoles.ADMIN);
         };
     }
@@ -80,7 +83,7 @@ public class UserController {
 
     public void updateUserRoles(Context context) {
         try {
-            Integer id = Integer.parseInt(context.pathParam("id"));
+            String username = context.pathParam("username");
 
             UserDTO tokenUser = context.attribute("user");
 
@@ -89,18 +92,11 @@ public class UserController {
                 return;
             }
 
-            User existingUser = userDao.findUserById(id);
-
-            if (existingUser == null) {
-                context.status(404).result("User not found");
-                return;
-            }
-
             UserRoleUpdateDTO roleDTO =
                     context.bodyAsClass(UserRoleUpdateDTO.class);
 
             User updatedUser = securityService.updateUserRoles(
-                    existingUser.getUsername(),
+                    username,
                     tokenUser.getUsername(),
                     roleDTO.getRoles()
             );
@@ -125,7 +121,7 @@ public class UserController {
 
     public void updateUser(Context context) {
         try {
-            Integer id = Integer.parseInt(context.pathParam("id"));
+            String username = context.pathParam("username");
 
             UserDTO tokenUser = context.attribute("user");
 
@@ -134,18 +130,11 @@ public class UserController {
                 return;
             }
 
-            User existingUser = userDao.findUserById(id);
-
-            if (existingUser == null) {
-                context.status(404).result("User not found");
-                return;
-            }
-
             UserUpdateDTO updateDTO =
                     context.bodyAsClass(UserUpdateDTO.class);
 
             User updatedUser = securityService.updateUser(
-                    existingUser.getUsername(),
+                    username,
                     tokenUser.getUsername(),
                     updateDTO
             );
@@ -169,13 +158,12 @@ public class UserController {
     }
 
     public void deleteUser(Context context) {
-        Integer id = Integer.parseInt(context.pathParam("id"));
+        String username = context.pathParam("username");
 
-        User user = userDao.findUserById(id);
+        User user = userDao.findUserByUsername(username);
 
         if (user == null) {
-            context.status(404);
-            context.result("User not found");
+            context.status(404).result("User not found");
             return;
         }
 
