@@ -130,16 +130,21 @@ public class CarController {
     }
 
     private void deletecar(Context ctx) {
+        System.out.println("DELETE ROUTE KALDT");
+
         try {
             Integer carId = Integer.parseInt(ctx.pathParam("carId"));
             UserDTO tokenUser = ctx.attribute("user");
 
-            if (tokenUser == null) {
-                throw new UnauthorizedResponse("User is not authenticated");
-            }
+            System.out.println("Car ID: " + carId);
+            System.out.println("Username: " + tokenUser.getUsername());
 
-            boolean deleted = service.deleteCarForUser(carId, tokenUser.getUsername());
+            boolean deleted = service.deleteCarForUser(
+                    carId,
+                    tokenUser.getUsername()
+            );
 
+            System.out.println("Deleted: " + deleted);
 
             if (!deleted) {
                 ctx.status(404).json("Car not found");
@@ -148,14 +153,9 @@ public class CarController {
 
             ctx.status(204);
 
-        } catch (NumberFormatException e) {
-            ctx.status(400);
-            ctx.json("Invalid car ID");
-
         } catch (Exception e) {
             e.printStackTrace();
-            ctx.status(500);
-            ctx.json("Could not delete car");
+            ctx.status(500).json("Could not delete car");
         }
     }
 
