@@ -54,28 +54,32 @@ public class CarSecurityService {
         return carDao.updateCar(existingCar);
 
     }
-    public boolean deleteCarForUser(Integer carId, String username){
+    public boolean deleteCarForUser(Integer carId, String username) {
         Car existingCar = carDao.findCarById(carId);
+
         if (existingCar == null) {
             return false;
         }
 
         User user = userDao.findUserByUsername(username);
+
         if (user == null) {
             return false;
         }
 
-        boolean isAdmin = user.getRoles().equals(EnumRoles.ADMIN);
+        boolean isAdmin = user.getRoles().contains(EnumRoles.ADMIN);
 
-        if (!isAdmin){
+        if (!isAdmin) {
             Car ownedCar = service.findCarForUser(carId, username);
-            if(ownedCar == null){
+
+            if (ownedCar == null) {
                 throw new SecurityException(
-                        "Du har ikke adgang til denne bil");
+                        "Du har ikke adgang til denne bil"
+                );
             }
         }
 
         carDao.deleteCar(existingCar);
-        return  true;
+        return true;
     }
 }
