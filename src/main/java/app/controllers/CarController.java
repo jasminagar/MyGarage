@@ -153,6 +153,7 @@ public class CarController {
             ctx.json("Invalid car ID");
 
         } catch (Exception e) {
+            e.printStackTrace();
             ctx.status(500);
             ctx.json("Could not delete car");
         }
